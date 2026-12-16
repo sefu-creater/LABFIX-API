@@ -46,7 +46,7 @@ async function seed() {
 }
 
 seed().catch((error) => {
-  console.error('Seed failed:', error.message);
+  console.error(`Seed failed (error code: ${error.code || 'UNKNOWN'}). Check the database connection settings.`);
   process.exit(1);
 });
 

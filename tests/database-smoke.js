@@ -18,7 +18,7 @@ async function smokeTest() {
 
 smokeTest()
   .catch((error) => {
-    console.error('Database smoke test failed:', error.message);
+    console.error(`Database smoke test failed (error code: ${error.code || 'UNKNOWN'}).`);
     process.exitCode = 1;
   })
   .finally(() => db.end());

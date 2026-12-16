@@ -14,7 +14,8 @@ async function start() {
     });
   } catch (error) {
     console.error('Unable to start LabFix API: database connection failed.');
-    console.error(error.message);
+    console.error(`Database error code: ${error.code || 'INVALID_CONFIGURATION'}`);
+    console.error('Check DATABASE_URL or the local DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, and DB_NAME settings.');
     process.exit(1);
   }
 }

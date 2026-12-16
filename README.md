@@ -22,21 +22,29 @@ LabFix is a RESTful laboratory equipment fault reporting and maintenance managem
    Copy-Item .env.example .env
    ```
 
-3. Set your database credentials and JWT secret in `.env`.
+3. Configure the database in `.env`. For local MySQL, set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. On hosting providers that supply `DATABASE_URL`, set that variable instead; it takes precedence over the local variables.
 
-4. Create the database schema:
+   The URL should use this form, with credentials supplied by your hosting provider:
+
+   ```text
+   mysql://<username>:<password>@<host>:<port>/<database>
+   ```
+
+4. Set a strong `JWT_SECRET` in `.env`.
+
+5. Create the database schema:
 
    ```powershell
    mysql -u root -p < database/labfix.sql
    ```
 
-5. Start the API:
+6. Start the API:
 
    ```powershell
    npm start
    ```
 
-6. Open:
+7. Open:
 
    - API: `http://localhost:3000/api`
    - Swagger: `http://localhost:3000/api-docs`
