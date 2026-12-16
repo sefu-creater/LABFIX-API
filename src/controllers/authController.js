@@ -12,12 +12,19 @@ async function register(req, res, next) {
     const email = req.body.email.trim().toLowerCase();
     const passwordHash = await bcrypt.hash(req.body.password, 12);
 
-    const [result] = await db.execute(
-      'INSERT INTO users (full_name, email, password, role) VALUES (?, ?, ?, ?)',
-      [fullName, email, passwordHash, 'STUDENT']
-    );
+    const user = await db.$transaction(async (transaction) => {
+      await transaction.$executeRaw`
+        INSERT INTO users (full_name, email, password, role)
+        VALUES (${fullName}, ${email}, ${passwordHash}, ${'STUDENT'})
+      `;
+      const rows = await transaction.$queryRaw`
+        SELECT id, full_name, email, role
+        FROM users
+        WHERE id = LAST_INSERT_ID()
+      `;
+      return rows[0];
+    });
 
-    const user = { id: result.insertId, full_name: fullName, email, role: 'STUDENT' };
     res.status(201).json({ success: true, message: 'Student account registered successfully', data: user });
   } catch (error) {
     next(error);
@@ -27,10 +34,11 @@ async function register(req, res, next) {
 async function login(req, res, next) {
   try {
     const email = req.body.email.trim().toLowerCase();
-    const [rows] = await db.execute(
-      'SELECT id, full_name, email, password, role FROM users WHERE email = ?',
-      [email]
-    );
+    const rows = await db.$queryRaw`
+      SELECT id, full_name, email, password, role
+      FROM users
+      WHERE email = ${email}
+    `;
 
     if (rows.length === 0) {
       return res.status(401).json({ success: false, message: 'Invalid email or password', errors: [] });

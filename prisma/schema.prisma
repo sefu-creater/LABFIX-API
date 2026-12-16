@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+  TECHNICIAN
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  UNAVAILABLE
+  UNDER_MAINTENANCE
+}
+
+enum ReportStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id              Int      @id @default(autoincrement())
+  full_name       String   @db.VarChar(100)
+  email           String   @unique @db.VarChar(100)
+  password        String   @db.VarChar(255)
+  role            UserRole
+  created_at      DateTime @default(now()) @db.Timestamp(0)
+  submittedReports Report[] @relation("SubmittedReports")
+  assignedReports  Report[] @relation("AssignedReports")
+
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model Equipment {
+  id          Int             @id @default(autoincrement())
+  name        String          @db.VarChar(100)
+  category    String          @db.VarChar(100)
+  location    String          @db.VarChar(150)
+  description String?         @db.Text
+  status      EquipmentStatus @default(AVAILABLE)
+  created_at  DateTime        @default(now()) @db.Timestamp(0)
+  reports     Report[]
+
+  @@map("equipment")
+}
+
+model Report {
+  id                  Int          @id @default(autoincrement())
+  equipment_id        Int
+  student_id          Int
+  technician_id       Int?
+  problem_description String       @db.Text
+  status              ReportStatus @default(PENDING)
+  created_at          DateTime     @default(now()) @db.Timestamp(0)
+  updated_at          DateTime     @default(now()) @updatedAt @db.Timestamp(0)
+  equipment           Equipment    @relation(fields: [equipment_id], references: [id], onDelete: Restrict, map: "fk_reports_equipment")
+  student             User         @relation("SubmittedReports", fields: [student_id], references: [id], onDelete: Restrict, map: "fk_reports_student")
+  technician          User?        @relation("AssignedReports", fields: [technician_id], references: [id], onDelete: Restrict, map: "fk_reports_technician")
+
+  @@index([status], map: "idx_reports_status")
+  @@index([student_id], map: "idx_reports_student")
+  @@index([technician_id], map: "idx_reports_technician")
+  @@map("reports")
+}

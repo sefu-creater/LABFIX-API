@@ -1,6 +1,6 @@
 # LabFix API
 
-LabFix is a RESTful laboratory equipment fault reporting and maintenance management API built with Node.js, Express.js, and MySQL.
+LabFix is a RESTful laboratory equipment fault reporting and maintenance management API built with Node.js, Express.js, Prisma Client, and MySQL.
 
 ## Requirements
 
@@ -16,13 +16,17 @@ LabFix is a RESTful laboratory equipment fault reporting and maintenance managem
    npm install
    ```
 
+   Prisma Client is generated automatically after installation. To regenerate it manually, use `npm run prisma:generate`; validate the schema with `npm run prisma:validate`.
+
 2. Create a local environment file:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-3. Configure the database in `.env`. For local MySQL, set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. On hosting providers that supply `DATABASE_URL`, set that variable instead; it takes precedence over the local variables.
+3. Configure the database in `.env`. For local MySQL, set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. On hosting providers that supply `DATABASE_URL`, set that variable instead; it takes precedence over the local variables. All database SQL is run through Prisma's parameterized raw-query API.
+
+   Prisma Client is generated during install. To regenerate it manually, use `npm run prisma:generate`.
 
    The URL should use this form, with credentials supplied by your hosting provider:
 
