@@ -1,0 +1,24 @@
+require('dotenv').config();
+const db = require('../src/config/database');
+
+async function smokeTest() {
+  const [result] = await db.query(
+    `SELECT
+       (SELECT COUNT(*) FROM users) AS users,
+       (SELECT COUNT(*) FROM equipment) AS equipment,
+       (SELECT COUNT(*) FROM reports) AS reports`
+  );
+
+  console.log(JSON.stringify({
+    database: process.env.DB_NAME || 'labfix',
+    connection: 'successful',
+    counts: result[0]
+  }, null, 2));
+}
+
+smokeTest()
+  .catch((error) => {
+    console.error('Database smoke test failed:', error.message);
+    process.exitCode = 1;
+  })
+  .finally(() => db.end());

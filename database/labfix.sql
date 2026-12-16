@@ -1,0 +1,43 @@
+CREATE DATABASE IF NOT EXISTS labfix
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE labfix;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('STUDENT', 'ADMIN', 'TECHNICIAN') NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_users_role (role)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS equipment (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  category VARCHAR(100) NOT NULL,
+  location VARCHAR(150) NOT NULL,
+  description TEXT NULL,
+  status ENUM('AVAILABLE', 'UNAVAILABLE', 'UNDER_MAINTENANCE') NOT NULL DEFAULT 'AVAILABLE',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  equipment_id INT NOT NULL,
+  student_id INT NOT NULL,
+  technician_id INT NULL,
+  problem_description TEXT NOT NULL,
+  status ENUM('PENDING', 'IN_PROGRESS', 'RESOLVED') NOT NULL DEFAULT 'PENDING',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_reports_equipment FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_reports_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_reports_technician FOREIGN KEY (technician_id) REFERENCES users(id) ON DELETE RESTRICT,
+  INDEX idx_reports_status (status),
+  INDEX idx_reports_student (student_id),
+  INDEX idx_reports_technician (technician_id)
+) ENGINE=InnoDB;
+

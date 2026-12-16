@@ -1,0 +1,29 @@
+{
+  "name": "labfix-api",
+  "version": "1.0.0",
+  "description": "Laboratory equipment fault reporting and maintenance management API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node database/seed.js",
+    "db:setup": "mysql -u root -p < database/labfix.sql",
+    "smoke": "node tests/database-smoke.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.27.0",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
