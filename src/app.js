@@ -11,9 +11,13 @@ const reportRoutes = require('./routes/reportRoutes');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
+const allowedOrigins=[
+  process.env.CORS_ORIGIN,
+  process.env.PRODUCTION_URL,
+]
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN || '*', credentials: true }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
 
@@ -43,7 +47,7 @@ const swaggerDefinition = {
     version: '1.0.0',
     description: 'Laboratory Equipment Fault Reporting and Maintenance Management System'
   },
-  servers: [{ url: 'http://localhost:3000/api' }],
+  servers: [{ url: '/api', description: 'Current server' }],
   components: {
     securitySchemes: {
       bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }
