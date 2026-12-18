@@ -8,7 +8,7 @@ const port = Number(process.env.PORT || 3000);
 async function start() {
   try {
     await db.$queryRaw`SELECT 1`;
-    app.listen(port, () => {
+    app.listen(port, '0.0.0.0', () => {
       console.log(`LabFix API listening on http://localhost:${port}`);
       console.log(`Swagger UI: http://localhost:${port}/api-docs`);
     });
