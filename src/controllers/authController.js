@@ -13,14 +13,10 @@ async function register(req, res, next) {
     const passwordHash = await bcrypt.hash(req.body.password, 12);
 
     const user = await db.$transaction(async (transaction) => {
-      await transaction.$executeRaw`
-        INSERT INTO users (full_name, email, password, role)
-        VALUES (${fullName}, ${email}, ${passwordHash}, ${'STUDENT'})
-      `;
       const rows = await transaction.$queryRaw`
-        SELECT id, full_name, email, role
-        FROM users
-        WHERE id = LAST_INSERT_ID()
+        INSERT INTO users (full_name, email, password, role)
+        VALUES (${fullName}, ${email}, ${passwordHash}, ${'STUDENT'}::"UserRole")
+        RETURNING id, full_name, email, role
       `;
       return rows[0];
     });

@@ -8,27 +8,27 @@ async function seed() {
 
     await db.$executeRaw`
       INSERT INTO users (full_name, email, password, role)
-      VALUES ('LabFix Administrator', 'admin@labfix.local', ${password}, 'ADMIN')
-      ON DUPLICATE KEY UPDATE
-        full_name = VALUES(full_name),
-        password = VALUES(password),
-        role = VALUES(role)
+      VALUES ('LabFix Administrator', 'admin@labfix.local', ${password}, 'ADMIN'::"UserRole")
+      ON CONFLICT (email) DO UPDATE SET
+        full_name = EXCLUDED.full_name,
+        password = EXCLUDED.password,
+        role = EXCLUDED.role
     `;
     await db.$executeRaw`
       INSERT INTO users (full_name, email, password, role)
-      VALUES ('LabFix Technician', 'technician@labfix.local', ${password}, 'TECHNICIAN')
-      ON DUPLICATE KEY UPDATE
-        full_name = VALUES(full_name),
-        password = VALUES(password),
-        role = VALUES(role)
+      VALUES ('LabFix Technician', 'technician@labfix.local', ${password}, 'TECHNICIAN'::"UserRole")
+      ON CONFLICT (email) DO UPDATE SET
+        full_name = EXCLUDED.full_name,
+        password = EXCLUDED.password,
+        role = EXCLUDED.role
     `;
     await db.$executeRaw`
       INSERT INTO users (full_name, email, password, role)
-      VALUES ('LabFix Student', 'student@labfix.local', ${password}, 'STUDENT')
-      ON DUPLICATE KEY UPDATE
-        full_name = VALUES(full_name),
-        password = VALUES(password),
-        role = VALUES(role)
+      VALUES ('LabFix Student', 'student@labfix.local', ${password}, 'STUDENT'::"UserRole")
+      ON CONFLICT (email) DO UPDATE SET
+        full_name = EXCLUDED.full_name,
+        password = EXCLUDED.password,
+        role = EXCLUDED.role
     `;
 
     await db.$executeRaw`

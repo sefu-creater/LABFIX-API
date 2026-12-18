@@ -24,14 +24,10 @@ async function createTechnician(req, res, next) {
     const email = req.body.email.trim().toLowerCase();
     const passwordHash = await bcrypt.hash(req.body.password, 12);
     const technician = await db.$transaction(async (transaction) => {
-      await transaction.$executeRaw`
-        INSERT INTO users (full_name, email, password, role)
-        VALUES (${fullName}, ${email}, ${passwordHash}, ${'TECHNICIAN'})
-      `;
       const rows = await transaction.$queryRaw`
-        SELECT id, full_name, email, role, created_at
-        FROM users
-        WHERE id = LAST_INSERT_ID()
+        INSERT INTO users (full_name, email, password, role)
+        VALUES (${fullName}, ${email}, ${passwordHash}, ${'TECHNICIAN'}::"UserRole")
+        RETURNING id, full_name, email, role, created_at
       `;
       return rows[0];
     });
@@ -60,7 +56,7 @@ async function updateRole(req, res, next) {
     }
 
     await db.$executeRaw`
-      UPDATE users SET role = ${req.body.role} WHERE id = ${Number(req.params.id)}
+      UPDATE users SET role = ${req.body.role}::"UserRole" WHERE id = ${Number(req.params.id)}
     `;
     const updated = await db.$queryRaw`
       SELECT id, full_name, email, role, created_at

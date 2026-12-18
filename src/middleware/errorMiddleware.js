@@ -18,7 +18,10 @@ function errorHandler(error, req, res, next) {
     error
     && (error.code === 'P2002'
       || error.code === 'ER_DUP_ENTRY'
-      || (error.code === 'P2010' && /^Duplicate entry\b/i.test(databaseMessage)))
+      || (error.code === 'P2010' && (
+        /^Duplicate entry\b/i.test(databaseMessage)
+        || databaseCode === '23505'
+      )))
   ) {
     return res.status(409).json({ success: false, message: 'A record with that value already exists', errors: [] });
   }
@@ -27,7 +30,7 @@ function errorHandler(error, req, res, next) {
     error
     && (error.code === 'ER_NO_REFERENCED_ROW_2'
       || error.code === 'ER_ROW_IS_REFERENCED_2'
-      || (error.code === 'P2010' && ['1451', '1452'].includes(databaseCode)))
+      || (error.code === 'P2010' && ['1451', '1452', '23503'].includes(databaseCode)))
   ) {
     return res.status(400).json({ success: false, message: 'The request conflicts with an existing database relationship', errors: [] });
   }

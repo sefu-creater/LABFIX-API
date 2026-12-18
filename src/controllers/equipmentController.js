@@ -32,18 +32,16 @@ async function createEquipment(req, res, next) {
   try {
     const { name, category, location, description = null, status = 'AVAILABLE' } = req.body;
     const equipment = await db.$transaction(async (transaction) => {
-      await transaction.$executeRaw`
+      const rows = await transaction.$queryRaw`
         INSERT INTO equipment (name, category, location, description, status)
         VALUES (
           ${name.trim()},
           ${category.trim()},
           ${location.trim()},
           ${description ? description.trim() : null},
-          ${status}
+          ${status}::"EquipmentStatus"
         )
-      `;
-      const rows = await transaction.$queryRaw`
-        SELECT * FROM equipment WHERE id = LAST_INSERT_ID()
+        RETURNING *
       `;
       return rows[0];
     });
@@ -69,7 +67,7 @@ async function updateEquipment(req, res, next) {
         if (field === 'category') assignments.push(Prisma.sql`category = ${normalizedValue}`);
         if (field === 'location') assignments.push(Prisma.sql`location = ${normalizedValue}`);
         if (field === 'description') assignments.push(Prisma.sql`description = ${normalizedValue}`);
-        if (field === 'status') assignments.push(Prisma.sql`status = ${normalizedValue}`);
+        if (field === 'status') assignments.push(Prisma.sql`status = ${normalizedValue}::"EquipmentStatus"`);
       }
     }
     if (assignments.length === 0) return res.status(400).json({ success: false, message: 'No equipment fields were provided', errors: [] });

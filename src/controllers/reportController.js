@@ -10,26 +10,28 @@ async function submitReport(req, res, next) {
       if (equipment.length === 0) return { notFound: true };
 
       await transaction.$executeRaw`
-        UPDATE equipment SET status = ${'UNAVAILABLE'} WHERE id = ${equipmentId}
+        UPDATE equipment SET status = ${'UNAVAILABLE'}::"EquipmentStatus" WHERE id = ${equipmentId}
       `;
-      await transaction.$executeRaw`
+      const rows = await transaction.$queryRaw`
         INSERT INTO reports (equipment_id, student_id, problem_description, status)
         VALUES (
           ${equipmentId},
           ${req.user.id},
           ${req.body.problem_description.trim()},
-          ${'PENDING'}
+          ${'PENDING'}::"ReportStatus"
         )
+        RETURNING *
       `;
-      const rows = await transaction.$queryRaw`
-        SELECT r.*, u.full_name AS student_name, e.name AS equipment_name
-        FROM reports r
-        JOIN users u ON u.id = r.student_id
-        JOIN equipment e ON e.id = r.equipment_id
-        WHERE r.id = LAST_INSERT_ID()
+      const report = rows[0];
+      const reportWithDetails = await transaction.$queryRaw`
+        SELECT report.*, u.full_name AS student_name, e.name AS equipment_name
+        FROM reports report
+        JOIN users u ON u.id = report.student_id
+        JOIN equipment e ON e.id = report.equipment_id
+        WHERE report.id = ${report.id}
       `;
 
-      return { report: rows[0] };
+      return { report: reportWithDetails[0] };
     });
 
     if (result.notFound) {
@@ -139,12 +141,12 @@ async function assignReport(req, res, next) {
 
       await transaction.$executeRaw`
         UPDATE reports
-        SET technician_id = ${Number(req.body.technician_id)}
+        SET technician_id = ${Number(req.body.technician_id)}, updated_at = CURRENT_TIMESTAMP
         WHERE id = ${Number(req.params.id)}
       `;
       await transaction.$executeRaw`
         UPDATE equipment
-        SET status = ${'UNDER_MAINTENANCE'}
+        SET status = ${'UNDER_MAINTENANCE'}::"EquipmentStatus"
         WHERE id = ${reports[0].equipment_id}
       `;
       const rows = await transaction.$queryRaw`
@@ -189,11 +191,13 @@ async function updateReportStatus(req, res, next) {
       }
 
       await transaction.$executeRaw`
-        UPDATE reports SET status = ${nextStatus} WHERE id = ${Number(req.params.id)}
+        UPDATE reports
+        SET status = ${nextStatus}::"ReportStatus", updated_at = CURRENT_TIMESTAMP
+        WHERE id = ${Number(req.params.id)}
       `;
       if (nextStatus === 'RESOLVED') {
         await transaction.$executeRaw`
-          UPDATE equipment SET status = ${'AVAILABLE'} WHERE id = ${report.equipment_id}
+          UPDATE equipment SET status = ${'AVAILABLE'}::"EquipmentStatus" WHERE id = ${report.equipment_id}
         `;
       }
       const updated = await transaction.$queryRaw`
